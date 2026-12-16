@@ -1,0 +1,19 @@
+name: act05-probe
+on:
+  push:
+    paths: [trigger.txt]
+  workflow_dispatch:
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create a tag with the default GITHUB_TOKEN
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/git/refs" \
+            -d "{\"ref\":\"refs/tags/probe-${GITHUB_RUN_ID}\",\"sha\":\"${GITHUB_SHA}\"}")
+          echo "create tag status: $code"
